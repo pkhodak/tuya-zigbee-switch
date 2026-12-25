@@ -10,6 +10,8 @@
 
 #include "telink_size_t_hack.h"
 
+#include "zigbee_routing.h"
+
 #include "hal/zigbee.h"
 #include "telink_zigbee_hal.h"
 #include "zigbee/battery_cluster.h"
@@ -143,7 +145,30 @@ static cluster_forAppCb_t get_cmd_callback_by_cluster_id(u16 cluster_id) {
     return NULL;
 }
 
+static hal_attribute_report_callback_t attribute_report_callback = NULL;
+
+void hal_zigbee_register_on_attribute_report_callback(
+    hal_attribute_report_callback_t callback) {
+    attribute_report_callback = callback;
+}
+
 static void zcl_incoming_message_callback(zclIncoming_t *pInHdlrMsg) {
+    if (pInHdlrMsg->hdr.cmd == ZCL_CMD_REPORT) {
+        if (attribute_report_callback == NULL || pInHdlrMsg->attrCmd == NULL) {
+            return;
+        }
+        zclReportCmd_t *reportCmd = (zclReportCmd_t *)pInHdlrMsg->attrCmd;
+        for (u8 i = 0; i < reportCmd->numAttr; i++) {
+            attribute_report_callback(pInHdlrMsg->msg->indInfo.dst_ep,
+                                      pInHdlrMsg->msg->indInfo.cluster_id,
+                                      pInHdlrMsg->msg->indInfo.src_short_addr,
+                                      pInHdlrMsg->msg->indInfo.src_ep,
+                                      reportCmd->attrList[i].attrID,
+                                      reportCmd->attrList[i].dataType,
+                                      reportCmd->attrList[i].attrData);
+        }
+        return;
+    }
     if (pInHdlrMsg->hdr.cmd == ZCL_CMD_WRITE ||
         pInHdlrMsg->hdr.cmd == ZCL_CMD_WRITE_NO_RSP) {
         if (attribute_change_callback == NULL) {
@@ -228,12 +253,13 @@ void telink_zigbee_hal_zcl_init(hal_zigbee_endpoint *endpoints,
             cluster_info_ptr++;
         }
         af_endpointRegister(endpoint->endpoint, endpoint_desc_ptr,
-                            af_rx_callback, NULL);
+                            af_rx_callback, zigbee_routing_data_confirm);
         u8 cluster_count = cluster_info_ptr - endpoint_first_cluster_ptr;
         zcl_register(endpoint->endpoint, cluster_count, endpoint_first_cluster_ptr);
 
         endpoint_desc_ptr++;
     }
+    zigbee_routing_init();
 }
 
 void hal_zigbee_notify_attribute_changed(uint8_t endpoint, uint16_t cluster_id,
@@ -248,15 +274,25 @@ hal_zigbee_status_t hal_zigbee_send_cmd_to_bindings(const hal_zigbee_cmd *cmd) {
 
     dstEpInfo.profileId   = HA_PROFILE_ID;
     dstEpInfo.dstAddrMode = APS_DSTADDR_EP_NOTPRESETNT;
-    zcl_sendCmd(cmd->endpoint, &dstEpInfo, cmd->cluster_id, cmd->command_id,
-                cmd->cluster_specific,
-                cmd->direction == HAL_ZIGBEE_DIR_CLIENT_TO_SERVER
-                  ? ZCL_FRAME_CLIENT_SERVER_DIR
-                  : ZCL_FRAME_SERVER_CLIENT_DIR,
-                cmd->disable_default_rsp, cmd->manufacturer_code, ZCL_SEQ_NUM,
-                cmd->payload_len, (u8 *)cmd->payload);
+    // Cover commands go out without APS acknowledgement. With it, a command whose acknowledgement came back late
+    // or not at all was sent again 1-2 s later, and the blind ran the old command again after a newer press.
+    // Each press goes out once, with the radio's own retries on every hop; zigbee_routing.c resends a command
+    // that the first hop loses, and keeps the route to the blind one that both ends confirm.
+    if (cmd->cluster_id == ZCL_CLUSTER_CLOSURES_WINDOW_COVERING) {
+        zigbee_routing_before_cover_cmd(cmd->endpoint);
+    }
+    status_t status = zcl_sendCmd(cmd->endpoint, &dstEpInfo, cmd->cluster_id, cmd->command_id,
+                                  cmd->cluster_specific,
+                                  cmd->direction == HAL_ZIGBEE_DIR_CLIENT_TO_SERVER
+                                    ? ZCL_FRAME_CLIENT_SERVER_DIR
+                                    : ZCL_FRAME_SERVER_CLIENT_DIR,
+                                  cmd->disable_default_rsp, cmd->manufacturer_code, ZCL_SEQ_NUM,
+                                  cmd->payload_len, (u8 *)cmd->payload);
+    if (cmd->cluster_id == ZCL_CLUSTER_CLOSURES_WINDOW_COVERING) {
+        zigbee_routing_cover_cmd_sent(status, cmd->endpoint, cmd->command_id, cmd->disable_default_rsp);
+    }
 
-    return HAL_ZIGBEE_OK;
+    return status == ZCL_STA_SUCCESS ? HAL_ZIGBEE_OK : HAL_ZIGBEE_ERR_SEND_FAILED;
 }
 
 hal_zigbee_status_t

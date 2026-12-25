@@ -67,7 +67,7 @@ GCC_FLAGS := \
 	-MMD \
 	-MP
 
-LNK_FLAGS := --gc-sections -nostartfiles 
+LNK_FLAGS := --gc-sections -nostartfiles --wrap=nwkRouteReqCmdHandler --wrap=af_dataSend 
 
 ASM_FLAGS := \
 	-fomit-frame-pointer \
@@ -134,6 +134,7 @@ TELINK_SOURCES := \
 	hal/zigbee.c \
 	hal/zigbee_network.c \
 	hal/zigbee_zcl.c \
+	hal/zigbee_routing.c \
 	hal/zigbee_ota.c \
 	hal/adc.c \
 	libc_polyfills/atoi.c \

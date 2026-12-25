@@ -34,6 +34,9 @@ void basic_cluster_load_attrs_from_nv();
 void basic_cluster_callback_attr_write_trampoline(uint16_t attribute_id) {
     basic_cluster_store_attrs_to_nv();
     if (attribute_id == ZCL_ATTR_BASIC_DEVICE_CONFIG) {
+        if (device_config_str.size >= sizeof(device_config_str.data)) {
+            device_config_str.size = sizeof(device_config_str.data) - 1;
+        }
         device_config_str.data[device_config_str.size] =
             0;              // NULL terminate the string
         device_config_write_to_nv();
