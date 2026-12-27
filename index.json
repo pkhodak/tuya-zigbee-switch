@@ -1,0 +1,58 @@
+[
+  {
+    "fileName": "tlc_switch-1.1.3-pk2-1gang.zigbee",
+    "fileVersion": 285421601,
+    "fileSize": 188898,
+    "url": "https://github.com/pkhodak/tuya-zigbee-switch/releases/download/v1.1.3-pk2/tlc_switch-1.1.3-pk2-1gang.zigbee",
+    "imageType": 47119,
+    "manufacturerCode": 4417,
+    "sha512": "fb2f8ba8d7d8b20bb87dd0ae32325788dd91597c7f8ccbc998c72f37aebf224b2effb76711b216e5eb8ade4430e145aa8826608b5386767811dbdd4d36515253",
+    "otaHeaderString": "Telink OTA Image\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "modelId": "TS0001-QVMIYXUK",
+    "manufacturerName": [
+      "qvmiyxuk"
+    ]
+  },
+  {
+    "fileName": "tlc_switch-1.1.3-pk2-2gang.zigbee",
+    "fileVersion": 285421601,
+    "fileSize": 188898,
+    "url": "https://github.com/pkhodak/tuya-zigbee-switch/releases/download/v1.1.3-pk2/tlc_switch-1.1.3-pk2-2gang.zigbee",
+    "imageType": 47120,
+    "manufacturerCode": 4417,
+    "sha512": "5319d6d3f7f09b78f560994b0003cc25b9b965b82541e790b391895a6de1d7f4d86708500b29da3c81fe9677c62c112aec7b97562459ff031c30dcc033a47c28",
+    "otaHeaderString": "Telink OTA Image\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "modelId": "TS0726-6AHHKWYH",
+    "manufacturerName": [
+      "6ahhkwyh"
+    ]
+  },
+  {
+    "fileName": "tlc_switch-1.1.3-pk2-3gang.zigbee",
+    "fileVersion": 285421601,
+    "fileSize": 188914,
+    "url": "https://github.com/pkhodak/tuya-zigbee-switch/releases/download/v1.1.3-pk2/tlc_switch-1.1.3-pk2-3gang.zigbee",
+    "imageType": 47121,
+    "manufacturerCode": 4417,
+    "sha512": "f1e79b56990f405af88a9d731624dc7bb44d06f6ea085a2450bc907130a0f0ff73f2ce4a55157a109408f16ba9ee79137e2fa955d182c88bd03b4e1c2a4551c5",
+    "otaHeaderString": "Telink OTA Image\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "modelId": "TS0726-KQ3KQWJT",
+    "manufacturerName": [
+      "kq3kqwjt"
+    ]
+  },
+  {
+    "fileName": "tlc_switch-1.1.3-pk2-4gang.zigbee",
+    "fileVersion": 285421601,
+    "fileSize": 188930,
+    "url": "https://github.com/pkhodak/tuya-zigbee-switch/releases/download/v1.1.3-pk2/tlc_switch-1.1.3-pk2-4gang.zigbee",
+    "imageType": 47122,
+    "manufacturerCode": 4417,
+    "sha512": "87769304b5781e29ea1ba2d16c4a57872050f3ec3f778acbbba2462457ffed03e417fde159fbcf7eb731c8b35e215d03b8b22b31a39f00712f40ea4e7816abcb",
+    "otaHeaderString": "Telink OTA Image\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "modelId": "TS0726-UMDKR64X",
+    "manufacturerName": [
+      "umdkr64x"
+    ]
+  }
+]
